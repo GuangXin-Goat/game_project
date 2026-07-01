@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书管理系统 - 结课作品</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            color: #333;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .book-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .book-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .book-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .book-item h3 {
+            color: #333;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+
+        .book-item p {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 3px;
+        }
+
+        .book-item .status {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            margin-top: 8px;
+        }
+
+        .book-item .status.available {
+            background: #28a745;
+            color: white;
+        }
+
+        .book-item .status.unavailable {
+            background: #dc3545;
+            color: white;
+        }
+
+        .test-section {
+            margin-top: 20px;
+        }
+
+        .test-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-right: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .result.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .github-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .github-info h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .github-info p {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 图书管理系统</h1>
+            <p>Web开发课程结课作品 - Railway部署项目</p>
+        </header>
+
+        <div class="main-content">
+            <div class="card">
+                <h2>📖 图书列表</h2>
+                <div class="book-list" id="bookList">
+                    <p>正在加载图书数据...</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>🔧 系统测试</h2>
+                
+                <div class="test-section">
+                    <h3>学校API测试</h3>
+                    <div class="input-group">
+                        <label for="apiKey">学校API Key：</label>
+                        <input type="password" id="apiKey" placeholder="输入你的学校API Key">
+                    </div>
+                    <button onclick="testSchoolAPI()">测试API连接</button>
+                    <div id="apiResult" class="result"></div>
+                </div>
+
+                <div class="test-section">
+                    <h3>GitHub仓库测试</h3>
+                    <div class="github-info">
+                        <h4>📝 操作指南</h4>
+                        <p>1. 确保已配置Git用户信息</p>
+                        <p>2. 添加SSH密钥到GitHub账户</p>
+                        <p>3. 测试拉取和推送功能</p>
+                    </div>
+                    <button onclick="showGitCommands()">显示Git命令</button>
+                    <div id="gitCommands" style="display:none; margin-top:15px;">
+                        <pre style="background:#f4f4f4; padding:10px; border-radius:5px; overflow-x:auto;">
+<code><span style="color:#008000"># 配置Git用户信息</span>
+git config --global user.name "你的名字"
+git config --global user.email "你的邮箱"
+
+<span style="color:#008000"># 克隆仓库</span>
+git clone https://github.com/用户名/仓库名.git
+cd 仓库名
+
+<span style="color:#008000"># 拉取最新代码</span>
+git pull origin main
+
+<span style="color:#008000"># 创建新分支</span>
+git checkout -b feature/新功能
+
+<span style="color:#008000"># 添加文件</span>
+git add .
+
+<span style="color:#008000"># 提交更改</span>
+git commit -m "提交信息"
+
+<span style="color:#008000"># 推送到远程仓库</span>
+git push origin feature/新功能</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 加载图书列表
+        async function loadBooks() {
+            try {
+                const response = await fetch('/api/books');
+                const books = await response.json();
+                
+                const bookList = document.getElementById('bookList');
+                bookList.innerHTML = books.map(book => `
+                    <div class="book-item">
+                        <h3>${book.title}</h3>
+                        <p><strong>作者：</strong>${book.author}</p>
+                        <p><strong>出版社：</strong>${book.publisher}</p>
+                        <span class="status ${book.available ? 'available' : 'unavailable'}">
+                            ${book.available ? '可借阅' : '已借出'}
+                        </span>
+                    </div>
+                `).join('');
+            } catch (error) {
+                document.getElementById('bookList').innerHTML = 
+                    '<p style="color: red;">加载图书数据失败</p>';
+                console.error('Error loading books:', error);
+            }
+        }
+
+        // 测试学校API
+        async function testSchoolAPI() {
+            const apiKey = document.getElementById('apiKey').value;
+            const resultDiv = document.getElementById('apiResult');
+            const button = event.target;
+            
+            if (!apiKey) {
+                resultDiv.className = 'result error';
+                resultDiv.style.display = 'block';
+                resultDiv.textContent = '请输入API Key';
+                return;
+            }
+
+            button.disabled = true;
+            button.innerHTML = '<span class="loading"></span> 测试中...';
+
+            try {
+                const response = await fetch('/api/test-school-api', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ api_key: apiKey })
+                });
+
+                const data = await response.json();
+                
+                resultDiv.style.display = 'block';
+                if (response.ok && data.status === 'success') {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <strong>✓ 测试成功</strong><br>
+                        ${data.message}<br>
+                        <em>${data.note || ''}</em>
+                    `;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `
+                        <strong>✗ 测试失败</strong><br>
+                        ${data.message || '未知错误'}
+                    `;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.style.display = 'block';
+                resultDiv.textContent = `网络错误: ${error.message}`;
+            } finally {
+                button.disabled = false;
+                button.textContent = '测试API连接';
+            }
+        }
+
+        // 显示Git命令
+        function showGitCommands() {
+            const gitCommands = document.getElementById('gitCommands');
+            gitCommands.style.display = gitCommands.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', loadBooks);
+    </script>
+</body>
+</html>
